@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Abogacía - UNS</title>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FAF5EF;
+      margin: 0;
+      padding: 2rem;
+    }
+    h1, h2 {
+      font-family: 'Quicksand', sans-serif;
+      color: #A9746E;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+    .year {
+      background-color: #E8D8C3;
+      border-radius: 1rem;
+      padding: 1rem;
+    }
+    .cuatrimestre {
+      margin-bottom: 1rem;
+    }
+    .materia {
+      background-color: white;
+      border: 2px solid #5C3A2E;
+      color: #5C3A2E;
+      border-radius: 0.5rem;
+      padding: 0.5rem;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: background 0.3s;
+      position: relative;
+    }
+    .materia.aprobada {
+      background-color: #8B4A3B;
+      color: white;
+    }
+    .materia.bloqueada {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .materia:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      background: #5C3A2E;
+      color: #fff;
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.5rem;
+      white-space: nowrap;
+      font-size: 0.75rem;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <h1>Universidad Nacional del Sur</h1>
+  <h2>ABOGACÍA</h2>
+  <div class="grid" id="malla"></div>
+
+  <script>
+    const materias = {
+      '1': {
+        '1C': [
+          { id: '9098', nombre: 'EVOLUCION INSTITUCIONAL DEL DERECHO' },
+          { id: '4675', nombre: 'HISTORIA CONSTITUCIONAL' },
+          { id: '9001', nombre: 'INTRODUCCION AL DERECHO' }
+        ],
+        '2C': [
+          { id: '9004', nombre: 'DERECHO PRIVADO-PARTE GENERAL', requisitos: ['9001'] },
+          { id: '4758', nombre: 'INTRODUCCION AL ESTUDIO DE LAS CIENCIAS SOCIALES "D"' },
+          { id: '2395', nombre: 'SOCIOLOGIA' },
+          { id: '9107', nombre: 'TALLER DE TECNICAS DE ACCESO A LA INFORMACION JURIDICA' }
+        ]
+      },
+      '2': {
+        '1C': [
+          { id: '9005', nombre: 'DERECHO CONSTITUCIONAL', requisitos: ['4675', '9001'] },
+          { id: '9093', nombre: 'DERECHOS HUMANOS' },
+          { id: '2109', nombre: 'ECONOMIA' },
+          { id: '4809', nombre: 'TALLER DE DISCURSO ARGUMENTATIVO' },
+          { id: '9105', nombre: 'TEORIA DEL CONFLICTO Y METODOS DE RESOLUCION' }
+        ],
+        '2C': [
+          { id: '9055', nombre: 'CIENCIA POLITICA' },
+          { id: '9006', nombre: 'DERECHO DE LAS OBLIGACIONES', requisitos: ['9004', '9098'] },
+          { id: '9008', nombre: 'DERECHO PENAL I', requisitos: ['9001', '9005'] },
+          { id: '9110', nombre: 'TALLER DE NEGOCIACION Y METODOS DE RESOLUCION DE CONFLICTOS', requisitos: ['9105'] }
+        ]
+      },
+      '3': {
+        '1C': [
+          { id: '9019', nombre: 'DERECHO DE LOS CONTRATOS', requisitos: ['9004', '9006'] },
+          { id: '9018', nombre: 'DERECHO PENAL II', requisitos: ['9005', '9008', '9093'] },
+          { id: '9104', nombre: 'DERECHO PROCESAL CIVIL Y COMERCIAL', requisitos: ['9004', '9006'] },
+          { id: '9139', nombre: 'ETICA D', requisitos: ['9001'] },
+          { id: '9109', nombre: 'TALLER DE INTERPRETACION DE LA LEY Y ANALISIS DE JURISPRUDENCIA', requisitos: ['4809'] }
+        ],
+        '2C': [
+          { id: '9007', nombre: 'DERECHO ADMINISTRATIVO I', requisitos: ['9005', '9093'] },
+          { id: '9101', nombre: 'DERECHO DE SOCIEDADES', requisitos: ['9006'] },
+          { id: '9049', nombre: 'DERECHO PROCESAL PENAL', requisitos: ['9008', '9018'] },
+          { id: '9010', nombre: 'DERECHOS REALES E INTELECTUALES', requisitos: ['9004', '9006'] },
+          { id: '9111', nombre: 'TALLER DE LITIGACION ORAL', requisitos: ['4809'] }
+        ]
+      },
+      '4': {
+        '1C': [
+          { id: '9102', nombre: 'DERECHO DE DAÑOS Y SEGUROS', requisitos: ['9005', '9019'] },
+          { id: '9033', nombre: 'DERECHO DEL TRABAJO Y DE LA SEGURIDAD SOCIAL "D"', requisitos: ['9005', '9019'] },
+          { id: '9020', nombre: 'FILOSOFIA DEL DERECHO', requisitos: ['9001'] },
+          { id: '9113', nombre: 'TALLER DE DERECHO PROCESAL ADMINISTRATIVO', requisitos: ['9007', '9104'] }
+        ],
+        '2C': [
+          { id: '9106', nombre: 'DERECHO DEL CONSUMIDOR', requisitos: ['9019'] },
+          { id: '9022', nombre: 'DERECHO INTERNACIONAL PUBLICO', requisitos: ['9005', '9093'] },
+          { id: '9099', nombre: 'DERECHO, ECONOMIA Y COMPORTAMIENTO', requisitos: ['2109', '9019', '9102', '9104'] },
+          { id: '9114', nombre: 'TALLER DE PRACTICA CIVIL Y COMERCIAL', requisitos: ['9104', '90111'] },
+          { id: '9112', nombre: 'TALLER DE PRACTICA PENAL', requisitos: ['9018', '9049', '9111'] }
+        ]
+      },
+      '5': {
+        '1C': [
+          { id: '9012', nombre: 'DERECHO ADMINISTRATIVO II', requisitos: ['9007', '9102'] },
+          { id: '9016', nombre: 'DERECHO DE FAMILIA Y SUCESIONES', requisitos: ['9019', '9101', '9102', '9104'] },
+          { id: '9100', nombre: 'DERECHO TRIBUTARIO', requisitos: ['9007', '9018', '9104', '9113'] }
+        ],
+        '2C': [
+          { id: '9015', nombre: 'DERECHO AMBIENTAL Y DE LOS RECURSOS NATURALES', requisitos: ['9007', '919', '9102', '9104'] },
+          { id: '9103', nombre: 'DERECHO BANCARIO', requisitos: ['9019', '9101', '9104', '9106'] },
+          { id: '9013', nombre: 'DERECHO CONCURSAL', requisitos: ['9019', '9033', '9101', '9104'] },
+          { id: '9023', nombre: 'DERECHO INTERNACIONAL PRIVADO', requisitos: ['9016', '9101'] },
+          { id: '9140', nombre: 'PRACTICA PROFESIONAL SUPERVISADA D', requisitos: [] },
+          { id: '9115', nombre: 'TALLER DE INVESTIGACION JURIDICA', requisitos: ['9109'] },
+          { id: '9116', nombre: 'TALLER DE PRACTICA PROFESIONAL SUPERVISADA', requisitos: [] },
+          { id: '9141', nombre: 'TRABAJO DE INVESTIGACION FINAL', requisitos: ['9115'] }
+        ]
+      }
+    };
+
+    const aprobadas = JSON.parse(localStorage.getItem('materiasAprobadas') || '[]');
+
+    function renderMalla() {
+      const container = document.getElementById('malla');
+      container.innerHTML = '';
+
+      for (const [año, cuatris] of Object.entries(materias)) {
+        const col = document.createElement('div');
+        col.className = 'year';
+
+        for (const [cuatri, lista] of Object.entries(cuatris)) {
+          const section = document.createElement('div');
+          section.className = 'cuatrimestre';
+          const title = document.createElement('h3');
+          title.textContent = `${año}° Año - ${cuatri}`;
+          section.appendChild(title);
+
+          lista.forEach(materia => {
+            const div = document.createElement('div');
+            div.className = 'materia';
+            div.textContent = materia.nombre;
+            div.dataset.id = materia.id;
+
+            const faltan = (materia.requisitos || []).filter(req => !aprobadas.includes(req));
+            if (faltan.length) {
+              div.classList.add('bloqueada');
+              div.dataset.tooltip = 'Falta: ' + faltan.join(', ');
+            } else {
+              div.addEventListener('click', () => toggleAprobada(materia.id));
+            }
+
+            if (aprobadas.includes(materia.id)) {
+              div.classList.add('aprobada');
+            }
+
+            section.appendChild(div);
+          });
+          col.appendChild(section);
+        }
+        container.appendChild(col);
+      }
+    }
+
+    function toggleAprobada(id) {
+      const index = aprobadas.indexOf(id);
+      if (index > -1) {
+        aprobadas.splice(index, 1);
+      } else {
+        aprobadas.push(id);
+      }
+      localStorage.setItem('materiasAprobadas', JSON.stringify(aprobadas));
+      renderMalla();
+    }
+
+    renderMalla();
+  </script>
+</body>
+</html>
